@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fresher Portfolio Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hidden { display: none; }
+        .progress-bar { width: 0%; transition: width 1s; }
+        .timeline-item { position: relative; padding-left: 30px; }
+        .timeline-item::before { content: ''; position: absolute; left: -10px; top: 0; width: 10px; height: 10px; background: #3b82f6; border-radius: 50%; }
+        .project-card:hover { transform: translateY(-5px); transition: transform 0.3s; }
+    </style>
+</head>
+<body class="bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+    <div id="generator" class="min-h-screen">
+        <header class="bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-900 py-10">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-5xl font-extrabold text-gray-800 dark:text-white">Free Portfolio Generator for Freshers</h1>
+                <p class="text-lg md:text-xl text-gray-600 dark:text-gray-300 mt-4">Enter your details below to create your professional portfolio website</p>
+            </div>
+        </header>
+
+        <main class="container mx-auto px-6 py-10">
+            <form id="portfolioForm" class="space-y-10">
+                <!-- Personal Info -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                    <h2 class="text-2xl font-bold mb-4">Personal Information</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Name</label>
+                            <input type="text" name="name" id="inputName" placeholder="John Doe" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Tagline</label>
+                            <input type="text" name="tagline" id="inputTagline" placeholder="Building the future..." class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Photo URL</label>
+                            <input type="url" name="photo" id="inputPhoto" placeholder="https://example.com/photo.jpg" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Bio</label>
+                            <textarea name="bio" id="inputBio" rows="3" placeholder="I'm a passionate developer..." class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" required></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                    <h2 class="text-2xl font-bold mb-4">Projects</h2>
+                    <div id="projectsList"></div>
+                    <button type="button" id="addProject" class="px-4 py-2 bg-blue-600 text-white rounded-lg mt-4">Add Project</button>
+                </div>
+
+                <!-- Skills -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                    <h2 class="text-2xl font-bold mb-4">Skills</h2>
+                    <div id="skillsList"></div>
+                    <button type="button" id="addSkill" class="px-4 py-2 bg-blue-600 text-white rounded-lg mt-4">Add Skill</button>
+                </div>
+
+                <!-- Experience -->
+                <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-lg">
+                    <h2 class="text-2xl font-bold mb-4">Experience</h2>
+                    <div id="experienceList"></div>
+                    <button type="button" id="addExperience" class="px-4 py-2 bg-blue-600 text-white rounded-lg mt-4">Add Experience</button>
+                </div>
+
+                <button type="submit" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg text-lg font-semibold">Generate Portfolio</button>
+            </form>
+        </main>
+    </div>
+
+    <!-- Generated Portfolio Preview (initially hidden) -->
+    <div id="portfolioPreview" class="hidden">
+        <header class="fixed top-0 w-full bg-white bg-opacity-90 dark:bg-gray-900 dark:bg-opacity-90 backdrop-blur-md z-10">
+            <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+                <h1 id="navName" class="text-2xl font-bold"></h1>
+                <div class="flex space-x-4">
+                    <button id="backToGenerator" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-full">Edit Details</button>
+                    <button id="darkModeToggle" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-full">🌤️ Dark Mode</button>
+                </div>
+            </nav>
+        </header>
+
+        <main class="pt-20">
+            <!-- Hero Section -->
+            <section class="hero bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-900 py-20">
+                <div class="container mx-auto px-6 text-center">
+                    <h1 id="heroName" class="text-5xl md:text-6xl font-extrabold text-gray-800 dark:text-white"></h1>
+                    <p id="heroTagline" class="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mt-4"></p>
+                    <a href="#projects" class="mt-8 inline-block px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">View My Work</a>
+                </div>
+            </section>
+
+            <!-- About Me Section -->
+            <section id="about" class="py-20 bg-white dark:bg-gray-900">
+                <div class="container mx-auto px-6 flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/3 mb-8 md:mb-0">
+                        <img id="aboutPhoto" src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ccb3e872-29e1-466b-8bb7-da342f62805d.png" class="w-full rounded-full shadow-lg" alt="Professional photo of the developer" />
+                    </div>
+                    <div class="md:w-2/3 md:pl-12">
+                        <h2 class="text-3xl font-bold mb-4">About Me</h2>
+                        <p id="aboutBio" class="text-lg leading-relaxed"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section id="projects" class="py-20 bg-gray-50 dark:bg-gray-800">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl font-bold text-center mb-12">My Projects</h2>
+                    <div id="projectsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Projects will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills" class="py-20 bg-white dark:bg-gray-900">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl font-bold text-center mb-12">Skills & Technologies</h2>
+                    <div id="skillsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Skills will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timeline Section -->
+            <section id="timeline" class="py-20 bg-gray-50 dark:bg-gray-800">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl font-bold text-center mb-12">My Journey</h2>
+                    <div id="timelineContainer" class="max-w-2xl mx-auto">
+                        <!-- Experience will be populated here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section id="contact" class="py-20 bg-white dark:bg-gray-900">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl font-bold text-center mb-12">Get In Touch</h2>
+                    <div class="max-w-2xl mx-auto">
+                        <form id="contactForm" class="space-y-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium mb-2">Name</label>
+                                <input type="text" id="contactName" name="name" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800" required>
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium mb-2">Email</label>
+                                <input type="email" id="contactEmail" name="email" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800" required>
+                            </div>
+                            <div>
+                                <label for="message" class="block text-sm font-medium mb-2">Message</label>
+                                <textarea id="contactMessage" name="message" rows="5" class="w-full px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800" required></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition">Send Message</button>
+                        </form>
+                        <div class="flex justify-center space-x-6 mt-8">
+                            <a href="#" class="text-gray-600 dark:text-gray-300 hover:text-blue-600">GitHub</a>
+                            <a href="#" class="text-gray-600 dark:text-gray-300 hover:text-blue-600">LinkedIn</a>
+                            <a href="#" class="text-gray-600 dark:text-gray-300 hover:text-blue-600">Twitter</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="bg-gray-100 dark:bg-gray-800 py-6">
+            <div class="container mx-auto px-6 text-center">
+                <p id="footerText">© 2023 <span id="footerName"></span>. All rights reserved.</p>
+            </div>
+        </footer>
+        <button id="downloadBtn" class="fixed bottom-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg">Download HTML</button>
+    </div>
+
+    <script>
+        let projects = [];
+        let skills = [];
+        let experiences = [];
+
+        // Add Project Form
+        document.getElementById('addProject').addEventListener('click', () => {
+            const projectId = Date.now();
+            const projectHTML = `
+                <div class="project-item border-b pb-4 mb-4" data-id="${projectId}">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Project Name</label>
+                            <input type="text" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="TaskMaster Pro" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Image URL</label>
+                            <input type="url" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="https://placehold.co/400x250">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium mb-2">Description</label>
+                            <textarea rows="3" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="A collaborative task management app..." required></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">GitHub Link</label>
+                            <input type="url" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="https://github.com/project">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Live Demo</label>
+                            <input type="url" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="https://demo.project.com">
+                        </div>
+                    </div>
+                    <button type="button" class="remove-item px-4 py-2 bg-red-600 text-white rounded-lg mt-2">Remove</button>
+                </div>
+            `;
+            document.getElementById('projectsList').insertAdjacentHTML('beforeend', projectHTML);
+        });
+
+        // Add Skill Form
+        document.getElementById('addSkill').addEventListener('click', () => {
+            const skillHTML = `
+                <div class="skill-item border-b pb-4 mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Skill Name</label>
+                            <input type="text" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="JavaScript" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Proficiency (%)</label>
+                            <input type="number" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="90" min="0" max="100" required>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-item px-4 py-2 bg-red-600 text-white rounded-lg mt-2">Remove</button>
+                </div>
+            `;
+            document.getElementById('skillsList').insertAdjacentHTML('beforeend', skillHTML);
+        });
+
+        // Add Experience Form
+        document.getElementById('addExperience').addEventListener('click', () => {
+            const expHTML = `
+                <div class="experience-item border-b pb-4 mb-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Period</label>
+                            <input type="text" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="2018 - 2020" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Role & Company</label>
+                            <input type="text" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="Software Developer at StartupXYZ" required>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium mb-2">Description</label>
+                            <textarea rows="2" class="w-full px-4 py-2 border rounded-lg dark:bg-gray-700" placeholder="Description of your experience..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-item px-4 py-2 bg-red-600 text-white rounded-lg mt-2">Remove</button>
+                </div>
+            `;
+            document.getElementById('experienceList').insertAdjacentHTML('beforeend', expHTML);
+        });
+
+        // Remove items
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-item')) {
+                e.target.parentElement.remove();
+            }
+        });
+
+        // Generate Portfolio
+        document.getElementById('portfolioForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Collect data
+            const name = document.getElementById('inputName').value;
+            const tagline = document.getElementById('inputTagline').value;
+            const photo = document.getElementById('inputPhoto').value || 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0d9e3fd7-ae64-4d21-bbe7-ab011c14bd29.png' + encodeURIComponent(name);
+            const bio = document.getElementById('inputBio').value;
+
+            // Collect projects
+            projects = [];
+            document.querySelectorAll('.project-item').forEach(item => {
+                const inputs = item.querySelectorAll('input, textarea');
+                projects.push({
+                    name: inputs[0].value,
+                    image: inputs[1].value || `https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/60398746-feaa-493a-b38b-cc3da9776b87.png)}`,
+                    description: inputs[2].value,
+                    github: inputs[3].value,
+                    demo: inputs[4].value
+                });
+            });
+
+            // Collect skills
+            skills = [];
+            document.querySelectorAll('.skill-item').forEach(item => {
+                const inputs = item.querySelectorAll('input');
+                skills.push({
+                    name: inputs[0].value,
+                    proficiency: inputs[1].value
+                });
+            });
+
+            // Collect experiences
+            experiences = [];
+            document.querySelectorAll('.experience-item').forEach(item => {
+                const inputs = item.querySelectorAll('input, textarea');
+                experiences.push({
+                    period: inputs[0].value,
+                    role: inputs[1].value,
+                    description: inputs[2].value
+                });
+            });
+
+            // Populate Portfolio
+            document.getElementById('navName').textContent = name;
+            document.getElementById('heroName').textContent = name;
+            document.getElementById('heroTagline').textContent = tagline;
+            document.getElementById('aboutPhoto').src = photo;
+            document.getElementById('aboutBio').textContent = bio;
+            document.getElementById('footerName').textContent = name;
+
+            // Populate Projects
+            let projectsHTML = '';
+            projects.forEach(project => {
+                projectsHTML += `
+                    <div class="project-card bg-white dark:bg-gray-700 p-6 rounded-lg shadow-md">
+                        <img src="${project.image}" class="w-full h-48 object-cover rounded mb-4" alt="Screenshot of ${project.name} project with modern interface design" />
+                        <h3 class="text-xl font-bold mb-2">${project.name}</h3>
+                        <p class="text-gray-600 dark:text-gray-300 mb-4">${project.description}</p>
+                        <div class="flex space-x-4">
+                            ${project.github ? `<a href="${project.github}" class="text-blue-600 hover:underline">GitHub</a>` : ''}
+                            ${project.demo ? `<a href="${project.demo}" class="text-green-600 hover:underline">Live Demo</a>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('projectsContainer').innerHTML = projectsHTML;
+
+            // Populate Skills
+            let skillsHTML1 = '<h3 class="text-xl font-semibold mb-4">Programming Languages</h3><div class="space-y-4">';
+            let skillsHTML2 = '<h3 class="text-xl font-semibold mb-4">Frameworks & Tools</h3><div class="space-y-4">';
+            skills.forEach((skill, index) => {
+                const html = `
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span>${skill.name}</span>
+                            <span>${skill.proficiency}%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div class="bg-blue-600 h-2 rounded-full progress-bar" style="width: ${skill.proficiency}%"></div>
+                        </div>
+                    </div>
+                `;
+                if (index % 2 === 0) {
+                    skillsHTML1 += html;
+                } else {
+                    skillsHTML2 += html;
+                }
+            });
+            skillsHTML1 += '</div>';
+            skillsHTML2 += '</div>';
+            document.getElementById('skillsContainer').innerHTML = `<div>${skillsHTML1}</div><div>${skillsHTML2}</div>`;
+
+            // Populate Experience
+            let experienceHTML = '';
+            experiences.forEach(exp => {
+                experienceHTML += `
+                    <div class="timeline-item mb-8">
+                        <h3 class="text-xl font-semibold">${exp.period}</h3>
+                        <p class="text-gray-600 dark:text-gray-300">${exp.role}</p>
+                        <p>${exp.description}</p>
+                    </div>
+                `;
+            });
+            document.getElementById('timelineContainer').innerHTML = experienceHTML;
+
+            // Show Portfolio
+            document.getElementById('generator').classList.add('hidden');
+            document.getElementById('portfolioPreview').classList.remove('hidden');
+
+            // Animate Progress Bars
+            const progressBars = document.querySelectorAll('.progress-bar');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => entry.target.style.width = entry.target.getAttribute('style').split(':')[1], 500);
+                    }
+                });
+            });
+            progressBars.forEach(bar => observer.observe(bar));
+        });
+
+        // Back to Generator
+        document.getElementById('backToGenerator').addEventListener('click', () => {
+            document.getElementById('generator').classList.remove('hidden');
+            document.getElementById('portfolioPreview').classList.add('hidden');
+        });
+
+        // Dark Mode Toggle
+        document.getElementById('darkModeToggle').addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            const toggleBtn = document.getElementById('darkModeToggle');
+            toggleBtn.textContent = document.body.classList.contains('dark') ? '🌙 Light Mode' : '🌤️ Dark Mode';
+        });
+
+        // Contact Form Submission
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your message! This is a demo, please contact via other means.');
+            e.target.reset();
+        });
+
+        // Download HTML
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'portfolio.html';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+    </script>
+</body>
+</html>
+</content>
+</create_file>
